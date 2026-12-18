@@ -114,6 +114,7 @@ def screenshot(label, diagnostics=False):
     crop = image.crop((x, y, x + width, y + height))
     regions = {'title': (0, 0, 1, .4), 'menu': (.225, .74, .775, .99),
                'return-menu': (.225, .74, .775, .99),
+               'setup-return': (.225, .74, .775, .99),    # the menu box only: the rolling ground reads as noise
                'orbit': (0, 0, 1, .09), 'return-orbit': (0, 0, 1, .09),
                'flight': (0, 0, 1, .12), 'retry': (0, 0, 1, .12),
                'crash': (.2, .3, .8, .55)}
