@@ -32,8 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build release environment
-        run: docker build -t moon-ci -f tools/ci/Dockerfile .
-      - name: Package tokenized game-only disks
+        run: docker build --network=host -t moon-ci -f tools/ci/Dockerfile .
+      - name: Package the game-only disk
         run: docker run --init --rm -v "$PWD:/workspace" moon-ci python3 tools/ci/package-release.py
       - name: Create draft for Ryan to review and publish
         env:
@@ -47,10 +47,12 @@ jobs:
           Land the lunar module on the Moon: a GW-BASIC game for the IBM PC/XT and compatibles with CGA graphics (or a Tandy 1000), first written for a VTech Laser XT.
 
           Download **Moon-Mission-game.zip** and read README.TXT inside:
-          - FLOPPY/START.IMG and FLOPPY/LANDING.IMG: 360K disk images for real floppies or a Gotek
-          - MOON/: every game file in one folder, for a hard disk or DOSBox
+          - FLOPPY/MOON.IMG: the whole game on one 360K disk image
+          - MOON/: the same files in one folder, for a hard disk, DOSBox or making the floppy with MAKEDISK
 
-          You need your own DOS and GW-BASIC; neither is included. MAKEBOOT.BAT on the START disk can make it boot straight into the game.
+          On a TV or composite monitor, type GOTV instead of GO for color.
+
+          You need your own DOS and GW-BASIC; neither is included. MAKEBOOT.BAT on the disk can make it boot straight into the game.
           EOF
           sed -i 's/^          //' notes.md
           gh release create "$VERSION" release/Moon-Mission-game.zip release/SHA256SUMS \

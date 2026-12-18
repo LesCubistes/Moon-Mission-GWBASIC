@@ -178,7 +178,7 @@ Pull requests and pushes to main run `.github/workflows/compatibility.yml`. The 
 Each job builds the floppy image, checks the 8086 cockpit, rolling-moonscape and unpack assembly against the committed BLOAD payloads, and extracts the built image into an isolated floppy-directory mount for keyboard input plus screenshot/OCR assertions for title, mission menu, the mission briefing (two pages, then Esc skips the third), orbit, descent, unpowered crash, retry, return to orbit/menu and exit. Screenshots, OCR text, emulator logs and a JSON list of reached checkpoints are uploaded even after failure. OCR timeouts fail the job; merely starting DOSBox does not pass it. To run a profile locally:
 
 ```sh
-docker build -t moon-ci -f tools/ci/Dockerfile .
+docker build --network=host -t moon-ci -f tools/ci/Dockerfile .
 docker run --init --rm -v "$PWD:/workspace" moon-ci bash -euc '
   python3 tools/ci/prepare-runtime.py
   bash tools/mkdisk.sh

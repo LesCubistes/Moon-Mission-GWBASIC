@@ -46,8 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build test environment
-        run: docker build -t moon-ci -f tools/ci/Dockerfile .
-      - name: Build disks and run keyboard/screen journey
+        run: docker build --network=host -t moon-ci -f tools/ci/Dockerfile .
+      - name: Build the disk and run keyboard/screen journey
         env:
           MACHINE: ${{ matrix.machine }}
           CYCLES: ${{ matrix.cycles }}
