@@ -90,7 +90,7 @@ ul.need li { padding-left: 26px; position: relative; }
 ul.need li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 10px; height: 10px; background: var(--cyan-d); }
 ul.need li.no::before { background: var(--red-d); }
 
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
 pre, code { font-family: var(--mono); }
 pre { background: #000; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 10px 0; overflow-x: auto; font-size: 14px; color: var(--grey); }
 code { color: var(--cyan); font-size: 0.92em; }
@@ -149,7 +149,7 @@ footer .wrap { display: grid; gap: 8px; }
     <div class="card"><div class="tag">ORBIT</div><h3>Pick your landing site</h3><p class="muted">Drift over the Moon and choose Tranquility Base, Fra Mauro or Hadley Rille: easy, medium or hard.</p></div>
     <div class="card"><div class="tag">DESCENT</div><h3>Fly it down</h3><p class="muted">Throttle the main engine and steer with the side jets. Watch your speed and your fuel, and find level ground.</p></div>
     <div class="card"><div class="tag">TOUCHDOWN</div><h3>See it from the cockpit</h3><p class="muted">A safe landing replays the last seconds of your own descent out of the commander's window.</p></div>
-    <div class="card"><div class="tag">3 LANDERS</div><h3>Chase the high score</h3><p class="muted">Narrow pads pay up to ten times. The top ten scores are saved on your START disk.</p></div>
+    <div class="card"><div class="tag">3 LANDERS</div><h3>Chase the high score</h3><p class="muted">Narrow pads pay up to ten times. The top ten scores are saved on the disk.</p></div>
   </div>
 </div></section>
 
@@ -171,23 +171,22 @@ footer .wrap { display: grid; gap: 8px; }
   <div>
     <h2>WHAT YOU NEED</h2>
     <ul class="need">
-      <li>An IBM PC, XT, AT or compatible (8088 or better) with CGA graphics. A Tandy 1000 works too. Or the free <a href="https://www.dosbox.com/">DOSBox</a> emulator on a modern computer.</li>
+      <li>An IBM PC, XT, AT or compatible (8088 or better) with CGA graphics, on an RGB monitor or a TV. A Tandy 1000 works too. Or the free <a href="https://www.dosbox.com/">DOSBox</a> emulator on a modern computer.</li>
       <li>512K of memory. With less, the title Moon stands still and the touchdown replay is skipped.</li>
       <li>MS-DOS or PC-DOS 3.0 or later.</li>
       <li>Your own copy of GW-BASIC. Version 3.22 is tested; Tandy's BASIC 2.02 runs it too.</li>
-      <li>Two 360K floppy drives, or one (the game asks you to swap disks), or a hard disk.</li>
+      <li>One floppy drive (the whole game is on one 360K disk), or a hard disk.</li>
       <li class="no">Not included: DOS and GW-BASIC. The download has the game only.</li>
     </ul>
   </div>
   <div>
     <h2>IN THE DOWNLOAD</h2>
     <table>
-      <tr><td class="k">FLOPPY\START.IMG</td><td>The START disk: title, high scores, mission menu</td></tr>
-      <tr><td class="k">FLOPPY\LANDING.IMG</td><td>The LUNAR LANDING disk: the Moon Landing mission</td></tr>
-      <tr><td class="k">MOON\</td><td>Every game file in one folder, for a hard disk or DOSBox</td></tr>
+      <tr><td class="k">FLOPPY\MOON.IMG</td><td>The whole game on one 360K floppy image</td></tr>
+      <tr><td class="k">MOON\</td><td>The same files in a folder, for a hard disk, DOSBox or making the floppy yourself</td></tr>
       <tr><td class="k">README.TXT</td><td>The full player's guide</td></tr>
     </table>
-    <p class="muted" style="margin-top:12px">The images are plain 360K floppy images. Write them to real floppies with a tool such as WinImage, dd or Greaseweazle, or load them on a Gotek.</p>
+    <p class="muted" style="margin-top:12px">MOON.IMG is a plain 360K floppy image. Write it to a real floppy with a tool such as WinImage, dd or Greaseweazle, or load it on a floppy emulator.</p>
   </div>
 </div></section>
 
@@ -195,22 +194,29 @@ footer .wrap { display: grid; gap: 8px; }
   <h2>INSTALL</h2>
   <div class="ways">
     <div class="card">
-      <div class="tag">FLOPPIES</div>
+      <div class="tag">FLOPPY</div>
       <ol>
-        <li>Copy your GWBASIC.EXE onto the START disk.</li>
+        <li>Copy your GWBASIC.EXE onto the disk.</li>
         <li>Boot your computer into DOS.</li>
-        <li>Put START in A: and LUNAR LANDING in B:.</li>
+        <li>Put the disk in A:.</li>
         <li>Type:</li>
       </ol>
       <pre><code>A:
 GO</code></pre>
-      <p class="muted">One drive? Use A: for both; the game tells you when to swap. Leave START's write-protect tab off so high scores can be saved.</p>
+      <p class="muted">On a TV or composite monitor (the RCA output), type <code>GOTV</code> instead of <code>GO</code> for color. One disk, one drive, nothing to swap. Leave the write-protect tab off so high scores can be saved.</p>
+    </div>
+    <div class="card">
+      <div class="tag">MAKE THE FLOPPY IN DOS</div>
+      <p>Copy the MOON folder to a DOS PC and put GWBASIC.EXE in it. MAKEDISK formats a floppy and copies the game:</p>
+      <pre><code>CD \MOON
+MAKEDISK B:</code></pre>
+      <p class="muted">Making a 5.25" disk for an XT in a 1.2MB drive? Use a blank double density disk that was never formatted in a 360K drive, or the XT may get read errors. For a 720K 3.5" disk, add <code>/F:720</code>.</p>
     </div>
     <div class="card">
       <div class="tag">BOOT STRAIGHT IN</div>
-      <p>Run MAKEBOOT once from DOS. It puts your DOS, COMMAND.COM and GW-BASIC on the START disk, so it boots right into the game:</p>
+      <p>Run MAKEBOOT once from DOS. It puts your DOS, COMMAND.COM and GW-BASIC on the disk, so it boots right into the game:</p>
       <pre><code>B:MAKEBOOT B: C:\DOS\GWBASIC.EXE</code></pre>
-      <p class="muted">The first part is the START disk's drive, the second is where your GWBASIC.EXE is. If SYS says there's no room, format a blank disk with <code>FORMAT B: /S</code>, copy START onto it and run MAKEBOOT there.</p>
+      <p class="muted">Use DOS 3.x; later versions are too big to fit. The first part is the game disk's drive, the second is where your GWBASIC.EXE is. If SYS says there's no room, format a blank disk with <code>FORMAT B: /S</code>, copy the game onto it and run MAKEBOOT there.</p>
     </div>
     <div class="card">
       <div class="tag">HARD DISK OR DOSBOX</div>

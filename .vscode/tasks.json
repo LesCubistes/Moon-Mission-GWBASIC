@@ -14,7 +14,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Build original floppy disks",
+      "label": "Build the floppy disk",
       "type": "shell",
       "command": "bash tools/mkdisk.sh",
       "problemMatcher": []

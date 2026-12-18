@@ -1,7 +1,7 @@
 10 REM ==== MOON LANDING - phase 1: pick a site from orbit; phase 2: land the lunar module ====
-20 REM Runs from the LUNAR LANDING disk (drive LD$, normally B:). Started by MOON on the START disk.
+20 REM Runs from the Moon Mission disk, started by MOON. The pictures and cockpit scenery are packed on the disk (tools/lz.py, UNPACK.BIN)
 25 REM Keypad: 8/5 throttle up/down, 0 or SPACE engine off, 7 9 4 6 1 2 3 thrusters; gamepad hold mode (JM%): A held = burn at TV
-30 COMMON SK%, LS%, LD$
+30 COMMON SK%, LS%
 31 COMMON JE%, JX%, JY%, JH%, JV%, JB%, JQ!, JM%
 40 DEFINT A-Z: KEY OFF: RANDOMIZE TIMER
 50 REM -- every simple variable is created here, before any VARPTR/BLOAD --
@@ -17,12 +17,13 @@
 109 LT2 = 0: TL = 0: LF! = 0: F7! = 0: CXM = 0: MV! = 0: CM = 0: SD = 0: SXO = 0: CL = 0: F6 = 0: F3 = 0: A12! = 0: G12! = 0: BB = 0: BL! = 0: TS = 0: TW! = 0: NT = 0: TK = 0: SP = 0: NM = 0: SYO = 0: SL = 0: SH! = 0: MD! = 0
 110 K$ = "": C$ = "": R$ = "": R2$ = "": M$ = "": N$ = "": PC$ = "": MP$ = ""
 111 H1 = 0: H2 = 0: H3 = 0: H4 = 0: SYB = 0
-112 LD$ = LD$ + "": SK% = SK%: LS% = LS%: REM create the COMMON ones too (LD$ is "" when run on its own: assets from the current drive)
-113 CS = 0: RI = 0: NR = 0: AW = 0: SN = 1: SB = 0: HP = 0: LL = 0: MX = -1: P$ = "": TY = 0: TZ = 0: QB = 0: QS = 0: QM = 0: QF = 0
+112 SK% = SK%: LS% = LS%: REM create the COMMON ones too
+113 CS = 0: RI = 0: NR = 0: AW = 0: SN = 1: SB = 0: HP = 0: LL = 0: MX = -1: P$ = "": TY = 0: TZ = 0: QB = 0: QS = 0: QM = 0: QF = 0: ZS = 0: ZG = 0: ZP = 0: UA! = 0: ZA! = 0: Z$ = ""
 114 DEF SEG = &HF000: TY = (PEEK(49152!) = &H21): DEF SEG: REM a Tandy 1000 needs its own palette registers set
 115 JE% = JE%: JX% = JX%: JY% = JY%: JH% = JH%: JV% = JV%: JB% = JB%: JQ! = 0: JM% = JM%: TV = 6: IB = 0
 116 JF% = 0: JA$ = "": JC% = 0: JD% = 0: JL% = 0: JU% = 0: JR% = 0: JW% = 0: JT% = 0: JK% = 0: JZ% = 0: JI% = 0
 117 IF JE% THEN STRIG ON
+119 BW = 4: IF ENVIRON$("MOONTV") <> "" THEN BW = 0: REM a TV or composite monitor (GOTV.BAT sets MOONTV): color burst on, palette cyan/magenta/white
 120 DIM PR(9), RA(24), RD(24), RT(24), H(639), SP(146), MK(146), BG(146), F1(146), F2(146), F3(146)
 125 DIM Q1(146), Q2(146), Q3(146), Q4(146), Q6(146), Q7(146), Q9(146)
 127 DIM B2(172), FB(450), C1(172), C2(172), C3(172), C4(172), C5(172), C6(172), C7(172)
@@ -30,34 +31,34 @@
 130 DIM LA(4), LB(4), LM(4), RX!(9), RY!(9), SN$(3), SD$(3), SA(3), HN$(10), HS!(10), HL$(10), ZX(3), ZY(3), ZW(3), ZH(3)
 131 DIM D1(115), D2(115), D3(115), D4(115), D5(115), D6(115)
 132 DIM CMS(3), CMK(3), CG(3), SG(60), TX(16), TY(16), TC(16), QX(3), QY(3), QC(3), EB(6), EX(6), EY(6)
-133 DIM MC(399), BK(887), KS(73), KM(73), KF(73), KB(73), RV(24), RH(24)
+133 DIM MC(399), BK(887), KS(73), KM(73), KF(73), KB(73), RV(24), RH(24), UZ(80), UQ(2)
 140 FOR I = 1 TO 9: READ RX!(I), RY!(I): NEXT I
 150 FOR I = 1 TO 3: READ SN$(I), SD$(I), SA(I): NEXT I
 155 FOR I = 1 TO 6: READ EU(I), EV(I): NEXT I
 157 FOR I = 1 TO 3: READ ZX(I), ZY(I), ZW(I), ZH(I): NEXT I
 159 RESTORE 9615: FOR I = 1 TO 6: READ EX(I), EY(I): NEXT I: CMS(0) = 8: CMS(1) = 2: CMS(2) = &HFD30: CMK(0) = 8: CMK(1) = 2: CMK(2) = &HCF
-160 BLOAD LD$ + "LMSHIP.SPR", VARPTR(SP(0))
-170 BLOAD LD$ + "LMMASK.SPR", VARPTR(MK(0))
-180 BLOAD LD$ + "FL1.SPR", VARPTR(F1(0)): BLOAD LD$ + "FL2.SPR", VARPTR(F2(0)): BLOAD LD$ + "FL3.SPR", VARPTR(F3(0))
-182 BLOAD LD$ + "RC1.SPR", VARPTR(Q1(0)): BLOAD LD$ + "RC2.SPR", VARPTR(Q2(0)): BLOAD LD$ + "RC3.SPR", VARPTR(Q3(0))
-184 BLOAD LD$ + "RC4.SPR", VARPTR(Q4(0)): BLOAD LD$ + "RC6.SPR", VARPTR(Q6(0))
-186 BLOAD LD$ + "RC7.SPR", VARPTR(Q7(0)): BLOAD LD$ + "RC9.SPR", VARPTR(Q9(0))
-187 BLOAD LD$ + "CP1.SPR", VARPTR(C1(0)): BLOAD LD$ + "CP2.SPR", VARPTR(C2(0)): BLOAD LD$ + "CP3.SPR", VARPTR(C3(0))
-188 BLOAD LD$ + "CP4.SPR", VARPTR(C4(0)): BLOAD LD$ + "CP5.SPR", VARPTR(C5(0)): BLOAD LD$ + "CP6.SPR", VARPTR(C6(0))
-189 BLOAD LD$ + "CP7.SPR", VARPTR(C7(0)): BLOAD LD$ + "CM1.SPR", VARPTR(M1(0)): BLOAD LD$ + "CM2.SPR", VARPTR(M2(0))
+160 BLOAD "LMSHIP.SPR", VARPTR(SP(0))
+170 BLOAD "LMMASK.SPR", VARPTR(MK(0))
+180 BLOAD "FL1.SPR", VARPTR(F1(0)): BLOAD "FL2.SPR", VARPTR(F2(0)): BLOAD "FL3.SPR", VARPTR(F3(0))
+182 BLOAD "RC1.SPR", VARPTR(Q1(0)): BLOAD "RC2.SPR", VARPTR(Q2(0)): BLOAD "RC3.SPR", VARPTR(Q3(0))
+184 BLOAD "RC4.SPR", VARPTR(Q4(0)): BLOAD "RC6.SPR", VARPTR(Q6(0))
+186 BLOAD "RC7.SPR", VARPTR(Q7(0)): BLOAD "RC9.SPR", VARPTR(Q9(0))
+187 BLOAD "CP1.SPR", VARPTR(C1(0)): BLOAD "CP2.SPR", VARPTR(C2(0)): BLOAD "CP3.SPR", VARPTR(C3(0))
+188 BLOAD "CP4.SPR", VARPTR(C4(0)): BLOAD "CP5.SPR", VARPTR(C5(0)): BLOAD "CP6.SPR", VARPTR(C6(0))
+189 BLOAD "CP7.SPR", VARPTR(C7(0)): BLOAD "CM1.SPR", VARPTR(M1(0)): BLOAD "CM2.SPR", VARPTR(M2(0))
 190 RP! = VARPTR(BK(0)): QB = RP! + 65536! * (RP! > 32767): RP! = VARPTR(KS(0)): QS = RP! + 65536! * (RP! > 32767): RP! = VARPTR(KM(0)): QM = RP! + 65536! * (RP! > 32767)
-191 BLOAD LD$ + "CM3.SPR", VARPTR(M3(0)): BLOAD LD$ + "CM4.SPR", VARPTR(M4(0)): BLOAD LD$ + "CM5.SPR", VARPTR(M5(0))
-192 BLOAD LD$ + "CM6.SPR", VARPTR(M6(0)): BLOAD LD$ + "CM7.SPR", VARPTR(M7(0))
-193 BLOAD LD$ + "BRAKE.SPR", VARPTR(BK(0)): REM braking burn cutscene: 4 poses x ship, mask, flame (74 ints each)
-194 BLOAD LD$ + "DU1.SPR", VARPTR(D1(0)): BLOAD LD$ + "DU2.SPR", VARPTR(D2(0)): BLOAD LD$ + "DU3.SPR", VARPTR(D3(0))
+191 BLOAD "CM3.SPR", VARPTR(M3(0)): BLOAD "CM4.SPR", VARPTR(M4(0)): BLOAD "CM5.SPR", VARPTR(M5(0))
+192 BLOAD "CM6.SPR", VARPTR(M6(0)): BLOAD "CM7.SPR", VARPTR(M7(0))
+193 BLOAD "BRAKE.SPR", VARPTR(BK(0)): REM braking burn cutscene: 4 poses x ship, mask, flame (74 ints each)
+194 BLOAD "DU1.SPR", VARPTR(D1(0)): BLOAD "DU2.SPR", VARPTR(D2(0)): BLOAD "DU3.SPR", VARPTR(D3(0))
 195 SCREEN 1, 0: COLOR 0, 1: PLAY "MB": GOSUB 8950: LOCATE 13, 16: PRINT "LOADING...";
-196 BLOAD LD$ + "DU4.SPR", VARPTR(D4(0)): BLOAD LD$ + "DU5.SPR", VARPTR(D5(0)): BLOAD LD$ + "DU6.SPR", VARPTR(D6(0))
-197 BLOAD LD$ + "CKPIT.BIN", VARPTR(MC(0)): CA! = VARPTR(MC(0)): PR(0) = 0: CALL CA!(PR(0)): CS = PR(1): PR(0) = 1
-198 IF CS THEN DEF SEG = CS: BLOAD LD$ + "CKCOM.DAT", 49408!: DEF SEG: REM 64K from DOS for the cockpit view scenery
+196 BLOAD "DU4.SPR", VARPTR(D4(0)): BLOAD "DU5.SPR", VARPTR(D5(0)): BLOAD "DU6.SPR", VARPTR(D6(0))
+197 BLOAD "UNPACK.BIN", VARPTR(UZ(0)): GOSUB 8760: BLOAD "CKPIT.BIN", VARPTR(MC(0)): CA! = VARPTR(MC(0)): PR(0) = 0: CALL CA!(PR(0)): CS = PR(1): PR(0) = 1
+198 IF CS THEN Z$ = "CKCOM.DAT": ZG = CS: ZP = 3088: GOSUB 8750: REM 64K from DOS for the cockpit view scenery (the shared part goes at C100h)
 199 PR(0) = 0: CALL CA!(PR(0)): SB = PR(1): RP! = VARPTR(H(0)): HP = RP! + 65536! * (RP! > 32767): REM 64K more: the site and its danger screens
 200 IF IB = 0 THEN IB = 1: GOSUB 1300: REM ==== phase 1: orbit - drift left/right, then burn down to a site (no fuel, no points) ====
-210 OUT &H3D8, &H6: CLS
-220 DEF SEG = &HB800: BLOAD LD$ + "ORBIT.PIC", 0: DEF SEG
+210 OUT &H3D8, 2 + BW: CLS
+220 Z$ = "ORBIT.PIC": ZG = &HB800: ZP = 0: GOSUB 8750
 230 BX! = 146: BV! = 0: BY = 48: OX = -1: OZ = 0: OP = -1: PF = 0: FL = 0: MT! = 0: ZN = 2: T0! = TIMER
 232 RESTORE 9600: READ NT: FOR I = 1 TO NT: READ TX(I), TY(I), TC(I): NEXT I: TS = 0: TW! = 0: BL! = 0
 240 GOSUB 8950
@@ -71,8 +72,8 @@
 270 IF K$ = CHR$(0) + "K" OR K$ = "4" OR K$ = "7" OR K$ = "1" THEN BV! = BV! - 10: PF = 4: PT! = T1! + .2
 275 IF K$ = CHR$(0) + "M" OR K$ = "6" OR K$ = "9" OR K$ = "3" THEN BV! = BV! + 10: PF = 6: PT! = T1! + .2
 280 IF K$ = CHR$(0) + "P" OR K$ = "2" OR K$ = CHR$(13) THEN 400
-285 IF K$ = CHR$(27) THEN SK% = 1: PR(0) = 3: PR(1) = SB: CALL CA!(PR(0)): PR(1) = CS: CALL CA!(PR(0)): IF LD$ = "A:" THEN P$ = "INSERT THE START DISK": GOSUB 8900
-286 IF K$ = CHR$(27) THEN LINE (0, 16)-(319, 23), 0, BF: LOCATE 3, 16: PRINT "LOADING...";: GOSUB 8960: ON ERROR GOTO 8800: CHAIN "MOON"
+285 IF K$ = CHR$(27) THEN SK% = 1: PR(0) = 3: PR(1) = SB: CALL CA!(PR(0)): PR(1) = CS: CALL CA!(PR(0))
+286 IF K$ = CHR$(27) THEN LINE (0, 16)-(319, 23), 0, BF: LOCATE 3, 16: PRINT "LOADING...";: GOSUB 8770: GOSUB 8960: ON ERROR GOTO 8800: CHAIN "MOON"
 290 GOTO 265
 300 IF BV! > 60 THEN BV! = 60 ELSE IF BV! < -60 THEN BV! = -60
 305 BV! = BV! * (1 - .6 * DT!): BX! = BX! + BV! * DT!
@@ -96,9 +97,9 @@
 440 IF INKEY$ <> "" THEN 440
 445 GOSUB 1200: GOTO 1000
 1000 REM ==== load and start the level ====
-1010 OUT &H3D8, &H6: CLS: IF SB THEN IF LL <> LV THEN LOCATE 13, 16: PRINT "LOADING...";: GOSUB 8950
+1010 OUT &H3D8, 2 + BW: CLS: IF SB THEN IF LL <> LV THEN LOCATE 13, 16: PRINT "LOADING...";: GOSUB 8950
 1015 ON LV GOSUB 8700, 8710, 8720: READ PC$, MP$, X!, Y!, VX!, VY!, FM!, NP: FOR I = 1 TO NP: READ LA(I), LB(I), LM(I): NEXT I
-1020 IF SB = 0 THEN DEF SEG = &HB800: BLOAD LD$ + PC$, 0: DEF SEG: BLOAD LD$ + MP$, VARPTR(H(0)): GOTO 1050
+1020 IF SB = 0 THEN Z$ = PC$: ZG = &HB800: ZP = 0: GOSUB 8750: BLOAD MP$, VARPTR(H(0)): GOTO 1050
 1025 IF LL <> LV THEN GOSUB 1100
 1030 PR(0) = 4: PR(1) = SB: PR(2) = 1: PR(3) = HP: CALL CA!(PR(0)): REM show the site from memory, its map into H()
 1050 SN = 1: MX = -1: F! = FM!: TH = 0: PF = 0: OX = -1: OF = -1: OP = -1
@@ -112,13 +113,13 @@
 1095 IF INKEY$ <> "" THEN 1095: REM ignore keys pressed while the site was loading
 1096 GOTO 2000
 1100 REM ---- the site and the danger screens either side, into memory once per site (slots 0 left, 1 site, 2 right) ----
-1102 DEF SEG = SB: BLOAD LD$ + PC$, 16384: BLOAD LD$ + MP$, 50432!: C$ = LEFT$(PC$, LEN(PC$) - 4)
-1104 BLOAD LD$ + C$ + "L.MAP", 49152!: BLOAD LD$ + C$ + "R.MAP", 51712!: BLOAD LD$ + C$ + "L.RLE", 53248!: DEF SEG
+1102 Z$ = PC$: ZG = SB: ZP = 1024: GOSUB 8750: DEF SEG = SB: BLOAD MP$, 50432!: C$ = LEFT$(PC$, LEN(PC$) - 4)
+1104 BLOAD C$ + "L.MAP", 49152!: BLOAD C$ + "R.MAP", 51712!: DEF SEG: Z$ = C$ + "L.RLE": ZP = 3328: GOSUB 8750
 1106 PR(0) = 6: PR(1) = SB: PR(2) = 0: PR(3) = -12288: CALL CA!(PR(0))
-1108 DEF SEG = SB: BLOAD LD$ + C$ + "R.RLE", 53248!: DEF SEG: PR(0) = 6: PR(2) = 2: CALL CA!(PR(0)): LL = LV: RETURN
+1108 Z$ = C$ + "R.RLE": GOSUB 8750: PR(0) = 6: PR(2) = 2: CALL CA!(PR(0)): LL = LV: RETURN
 1200 REM ==== braking burn: from orbit down toward the site, hands off (any key skips), no fuel used ====
 1202 IF SB = 0 THEN RETURN
-1204 LINE (0, 16)-(319, 23), 0, BF: LOCATE 3, 16: PRINT "LOADING...";: OUT &H3D8, &H6: DEF SEG = SB: BLOAD LD$ + "BRAKE.RLE", 53248!: DEF SEG: PR(0) = 6: PR(1) = SB: PR(2) = -1: PR(3) = -12288: CALL CA!(PR(0))
+1204 LINE (0, 16)-(319, 23), 0, BF: LOCATE 3, 16: PRINT "LOADING...";: OUT &H3D8, 2 + BW: Z$ = "BRAKE.RLE": ZG = SB: ZP = 3328: GOSUB 8750: PR(0) = 6: PR(1) = SB: PR(2) = -1: PR(3) = -12288: CALL CA!(PR(0))
 1205 RP! = VARPTR(KF(0)): QF = RP! + 65536! * (RP! > 32767)
 1206 GOSUB 8950: LOCATE 3, 21 - LEN(SN$(LV)) \ 2: PRINT SN$(LV);: M$ = "POWERED DESCENT": GOSUB 1250: OX = -1: J = -1: PN = 0: T0! = TIMER
 1207 IF INKEY$ <> "" THEN 1207: REM ignore keys pressed while the scene was loading, so it is not skipped by accident
@@ -138,11 +139,11 @@
 1250 LINE (0, 8)-(319, 15), 0, BF: LOCATE 2, 21 - LEN(M$) \ 2: PRINT M$;: RETURN
 1300 REM ==== mission briefing: three pages, once when the mission starts (ESC skips the rest) ====
 1302 IF SB = 0 THEN RETURN ELSE I = 1
-1304 OUT &H3D8, &H6: DEF SEG = SB: BLOAD LD$ + "BRIEF" + CHR$(48 + I) + ".RLE", 53248!: DEF SEG: PR(0) = 6: PR(1) = SB: PR(2) = -1: PR(3) = -12288: CALL CA!(PR(0)): GOSUB 8950
+1304 OUT &H3D8, 2 + BW: Z$ = "BRIEF" + CHR$(48 + I) + ".RLE": ZG = SB: ZP = 3328: GOSUB 8750: PR(0) = 6: PR(1) = SB: PR(2) = -1: PR(3) = -12288: CALL CA!(PR(0)): GOSUB 8950
 1306 IF INKEY$ <> "" THEN 1306
 1308 K$ = INKEY$: IF K$ = "" AND JE% THEN JF% = 0: GOSUB 6800: K$ = JA$
 1310 IF K$ = "" THEN 1308
-1312 IF K$ = CHR$(27) OR I = 3 THEN OUT &H3D8, &H6: RETURN ELSE I = I + 1: GOTO 1304
+1312 IF K$ = CHR$(27) OR I = 3 THEN OUT &H3D8, 2 + BW: RETURN ELSE I = I + 1: GOTO 1304
 2000 REM ==== main loop ====
 2010 T1! = TIMER: DT! = T1! - T0!: IF DT! < .05 AND DT! >= 0 THEN 2010
 2020 IF DT! > .3 OR DT! < 0 THEN DT! = .3
@@ -299,8 +300,8 @@
 4476 LOCATE 3, 21 - LEN(SN$(LV)) \ 2: PRINT SN$(LV);: LOCATE 4, 14: PRINT "MISSION FAILED";
 4478 LOCATE 5, 15: PRINT "PRESS ENTER";: PLAY "T90O2L4GE-C2"
 4479 GOTO 4430
-4600 REM ---- end-of-level picture PC$ (LANDED, WRECK or CRATER), loaded with the display off ----
-4610 OUT &H3D8, &H6: DEF SEG = &HB800: BLOAD LD$ + PC$, 0: DEF SEG: GOSUB 8950: RETURN
+4600 REM ---- end-of-level picture PC$ (WRECK or CRATER), loaded with the display off ----
+4610 OUT &H3D8, 2 + BW: Z$ = PC$: ZG = &HB800: ZP = 0: GOSUB 8750: GOSUB 8950: RETURN
 4700 REM ---- life on the end-of-level picture: IM 1 landed, 2 wreck, 3 crater ----
 4702 IF IM = 0 THEN RETURN ELSE IF TIMER < TW! THEN RETURN
 4704 TW! = TIMER + .15: TK = TK + 1: ON IM GOSUB 4710, 4720, 4740: RETURN
@@ -317,8 +318,8 @@
 4748 QC(J) = POINT(QX(J), QY(J)): PSET (QX(J), QY(J)), 3: NEXT J: RETURN
 4800 REM ==== success: the last seconds of the descent replayed out of the commander's window ====
 4802 REM CKPIT.BIN draws the window: PR(2) altitude, PR(3) drift, PR(4) dust 0-3, PR(5) jolt
-4805 OUT &H3D8, &H6: DEF SEG = &HB800: BLOAD LD$ + "COCKPIT.PIC", 0: DEF SEG: IF CS = 0 THEN GOSUB 8950: RETURN
-4807 DEF SEG = CS: BLOAD LD$ + "CK" + CHR$(48 + LV) + ".DAT", 0: DEF SEG
+4805 OUT &H3D8, 2 + BW: Z$ = "COCKPIT.PIC": ZG = &HB800: ZP = 0: GOSUB 8750: IF CS = 0 THEN GOSUB 8950: RETURN
+4807 Z$ = "CK" + CHR$(48 + LV) + ".DAT": ZG = CS: ZP = 0: GOSUB 8750
 4810 PR(1) = CS: PR(0) = 2: CALL CA!(PR(0)): PR(0) = 1: NS = NR: IF NS > 25 THEN NS = 25
 4812 RO = (RI - NS + 26) MOD 25: XF = RD(RI): PN = 0: CL = 0: PR(5) = 0: I = 0: GOSUB 4840: PR(2) = Z: PR(3) = XD: CALL CA!(PR(0))
 4814 LOCATE 17, 10: PRINT "DESCENT";: GOSUB 4870: GOSUB 4880: GOSUB 4885: GOSUB 8950
@@ -491,13 +492,11 @@
 7970 GY = FY - 38: IF GY < 18 THEN GY = 18 ELSE IF GY > 144 THEN GY = 144
 7980 GET (GX, GY)-(GX + 63, GY + 55), FB: RETURN
 8000 REM ==== mission complete: high score check, initials, save, show table ====
-8005 IF LD$ = "A:" THEN P$ = "INSERT THE START DISK": GOSUB 8900: REM one drive: the scores live on the START disk
 8010 GOSUB 8100: HR = 0
 8020 IF TS! > HS!(10) THEN GOSUB 8400
 8030 GOSUB 8500: LOCATE 20, 14: PRINT "PRESS ANY KEY";
 8035 IF HR > 0 AND HE THEN LOCATE 21, 12: PRINT "(DISK ERROR: NOT SAVED)";
 8040 IF INKEY$ = "" THEN 8040
-8045 IF LD$ = "A:" THEN P$ = "INSERT THE LUNAR LANDING DISK": GOSUB 8900
 8050 GOTO 200
 8100 REM ---- load the high score table (empty until the first scores are saved in LANDHS.DAT) ----
 8110 HE = 0: ON ERROR GOTO 8180
@@ -541,21 +540,27 @@
 8700 RESTORE 9110: RETURN
 8710 RESTORE 9130: RETURN
 8720 RESTORE 9150: RETURN
-8800 IF LD$ = "A:" THEN RESUME 8805 ELSE RESUME 8810: REM MOON not found: one drive asks for the START disk, else back to DOS
-8805 P$ = "START DISK NOT FOUND": GOSUB 8900: ON ERROR GOTO 8800: CHAIN "MOON"
+8750 REM ---- unpack file Z$ (tools/lz.py) into segment ZG + ZP paragraphs: the packed bytes go in a 16K scratch segment ZS, UNPACK.BIN does the rest ----
+8752 IF ZS = 0 THEN RETURN ELSE DEF SEG = ZS: BLOAD Z$, 0: DEF SEG: ZA! = CSNG(ZG) + ZP: IF ZA! > 32767 THEN ZA! = ZA! - 65536!
+8754 UQ(0) = 1: UQ(1) = ZS: UQ(2) = ZA!: UA! = VARPTR(UZ(0)): CALL UA!(UQ(0)): RETURN
+8760 UQ(0) = 0: UQ(2) = 1024: UA! = VARPTR(UZ(0)): CALL UA!(UQ(0)): ZS = UQ(1): RETURN: REM ask DOS for the scratch (ZS = 0 if there is none)
+8770 IF ZS THEN UQ(0) = 2: UQ(1) = ZS: UA! = VARPTR(UZ(0)): CALL UA!(UQ(0)): ZS = 0
+8772 RETURN
+8800 RESUME 8805: REM MOON not found: ask for the disk back (ESC = DOS)
+8805 P$ = "MOON MISSION DISK NOT FOUND": GOSUB 8900: IF JA$ = CHR$(27) THEN 8810 ELSE ON ERROR GOTO 8800: CHAIN "MOON"
 8810 SCREEN 0, 0: WIDTH 80: SYSTEM
-8890 REM ---- one drive: ask for disk P$ in drive A: ----
-8900 LINE (16, 60)-(303, 107), 0, BF: LINE (16, 60)-(303, 107), 2, B: LOCATE 10, 21 - LEN(P$) \ 2: PRINT P$;: LOCATE 12, 7: PRINT "IN DRIVE A: AND PRESS A KEY";
+8890 REM ---- the disk was taken out: ask for it back ----
+8900 LINE (16, 60)-(303, 107), 0, BF: LINE (16, 60)-(303, 107), 2, B: LOCATE 10, 21 - LEN(P$) \ 2: PRINT P$;: LOCATE 12, 7: PRINT "PUT IT BACK AND PRESS A KEY";
 8905 SOUND 200, 3: IF INKEY$ <> "" THEN 8905
 8910 JA$ = INKEY$
 8911 IF JA$ = "" AND JE% THEN JF% = 0: GOSUB 6800
 8912 IF JA$ = "" THEN 8910
 8915 RETURN
-8940 REM ---- display on, palette cyan / red / grey (CGA: the mode register's B/W bit). A Tandy 1000 picks palette registers 3, 4, 7 for that, so open its palette mask (it masks them to 0-3) and set them ----
-8950 OUT &H3D8, &HE: OUT &H3D9, 0: IF TY = 0 THEN RETURN
+8940 REM ---- display on, palette cyan / red / grey (CGA: the mode register's B/W bit; BW = 0: TV colors). A Tandy 1000 picks palette registers 3, 4, 7 for that, so open its palette mask (it masks them to 0-3) and set them ----
+8950 OUT &H3D8, &HA + BW: OUT &H3D9, 32 - 8 * BW: IF TY = 0 THEN RETURN
 8952 TZ = INP(&H3DA): OUT &H3DA, 1: OUT &H3DE, &HF: OUT &H3DA, &H10: OUT &H3DE, 0: OUT &H3DA, &H13: OUT &H3DE, 3: OUT &H3DA, &H14: OUT &H3DE, 4: OUT &H3DA, &H17: OUT &H3DE, 7: RETURN
 8958 REM ---- before CHAIN: erase the arrays, newest first. CHAIN otherwise drops every non-COMMON variable one at a time, shifting all the arrays each time (minutes on an XT) ----
-8960 ERASE RH, RV, KB, KF, KM, KS, BK, MC, EY, EX, EB, QC, QY, QX, TC, TY
+8960 ERASE UQ, UZ, RH, RV, KB, KF, KM, KS, BK, MC, EY, EX, EB, QC, QY, QX, TC, TY
 8961 ERASE TX, SG, CG, CMK, CMS, D6, D5, D4, D3, D2, D1, ZH, ZW, ZY, ZX, HL$
 8962 ERASE HS!, HN$, SA, SD$, SN$, RY!, RX!, LM, LB, LA, EV, EU, M7, M6, M5, M4
 8963 ERASE M3, M2, M1, C7, C6, C5, C4, C3, C2, C1, FB, B2, Q9, Q7, Q6, Q4

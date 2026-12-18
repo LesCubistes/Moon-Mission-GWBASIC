@@ -48,12 +48,12 @@ def update(library):
     git('fetch', '--depth=1', 'origin', 'main')
     commit = git('rev-parse', 'FETCH_HEAD').decode().strip()
     version = library / 'versions' / commit
-    if not complete(version):
+    if not complete(version) or not (version / 'tools/gamefiles.py').is_file():
         (library / 'versions').mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=library / 'versions', prefix='.prepare-') as temporary:
             staged = Path(temporary)
             with tarfile.open(fileobj=io.BytesIO(git('archive', commit))) as archive:
-                members = [m for m in archive.getmembers() if m.name.split('/')[0] in {'src', 'assets', 'artwork'}]
+                members = [m for m in archive.getmembers() if m.name.split('/')[0] in {'src', 'assets', 'artwork', 'tools'}]
                 archive.extractall(staged, members=members, filter='data')
             files = {str(f.relative_to(staged)): digest(f) for f in staged.rglob('*') if f.is_file()}
             if not (staged / 'src/MOON.BAS').is_file() or not (staged / 'src/LANDER.BAS').is_file():
@@ -113,20 +113,18 @@ def play(library, cycles):
                 raise RuntimeError('No complete offline version; allow Syncthing to finish or reconnect')
         apply_artwork(library, state)
         run = state / 'run'
-        start, landing = run / 'start', run / 'landing'
-        for directory in [start, landing]:
-            directory.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(version / 'assets', landing, dirs_exist_ok=True)
-        for name in ['MOONBG.PIC', 'EARTH.SPR', 'TITLE.SPR', 'CREDIT.SPR', 'ROLL.BIN', 'ROLL.DAT']:
-            shutil.copy2(version / 'assets' / name, start / name)
-        shutil.copy2(version / 'src/MOON.BAS', start / 'MOON.BAS')
-        shutil.copy2(version / 'src/LANDER.BAS', landing / 'LANDER.BAS')
-        shutil.copy2(library / 'runtime/GWBASIC.EXE', start / 'GWBASIC.EXE')
+        game = run / 'moon'
+        if not (version / 'tools/gamefiles.py').is_file():
+            raise RuntimeError('The installed version predates the one-disk game; reconnect to update it')
+        # The version's own tool puts its files together (and packs the art the way its programs expect).
+        # -B: no __pycache__ in the shared, checksummed version folder.
+        subprocess.run([sys.executable, '-B', str(version / 'tools/gamefiles.py'), str(game)], check=True)
+        shutil.copy2(library / 'runtime/GWBASIC.EXE', game / 'GWBASIC.EXE')
         saves = library / 'saves'
         saves.mkdir(exist_ok=True)
         for name in ['LANDHS.DAT', 'HISCORE.DAT']:
             if (saves / name).is_file():
-                shutil.copy2(saves / name, start / name)
+                shutil.copy2(saves / name, game / name)
         config = run / 'dosbox.conf'
         # Both launchers use directory mounts; DOSBox supplies its built-in DOS.
         conf = f'''[sdl]
@@ -138,8 +136,7 @@ memsize=1
 core=normal
 cputype=8086
 [autoexec]
-mount a "{start}" -t floppy
-mount b "{landing}" -t floppy
+mount a "{game}" -t floppy
 a:
 gwbasic moon
 exit
@@ -159,9 +156,9 @@ exit
             result = subprocess.run(command, env=env)
         finally:
             for name in ['LANDHS.DAT', 'HISCORE.DAT']:
-                if (start / name).is_file():
+                if (game / name).is_file():
                     temporary = saves / (name + '.tmp')
-                    shutil.copy2(start / name, temporary)
+                    shutil.copy2(game / name, temporary)
                     temporary.replace(saves / name)
         return result.returncode
 

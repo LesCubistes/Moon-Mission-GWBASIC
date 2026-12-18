@@ -1,28 +1,28 @@
-10 REM ==== MOON MISSION - START disk: title screen, high scores, mission menu ====
-20 REM Needs MOONBG.PIC, EARTH.SPR, TITLE.SPR, CREDIT.SPR, ROLL.BIN, ROLL.DAT here; each mission lives on its own disk in drive B: (or in this folder)
-25 COMMON SK%, LS%, LD$
+10 REM ==== MOON MISSION - title screen, high scores, mission menu ====
+20 REM Everything is on one disk: MOONBG.PIC, ROLL.DAT (both packed: tools/lz.py, UNPACK.BIN), EARTH.SPR, TITLE.SPR, CREDIT.SPR, ROLL.BIN, and LANDER.BAS with its art
+25 COMMON SK%, LS%
 26 COMMON JE%, JX%, JY%, JH%, JV%, JB%, JQ!, JM%
 30 DEFINT A-Z: KEY OFF: CLS
 40 EX = 112: EY = 33: HT = 126: SH = 82
-50 Y = 0: K = 0: S = 1: NM = 2: MI = 1: NMU = 0: A$ = "": DT! = .2: T0! = 0: KP = 0: HR = 0: HE = 0: I = 0: LD$ = "B:": P$ = "": TY = 0
-52 DEF SEG = &H40: I = PEEK(&H10): DEF SEG: IF (I AND &HC1) = 1 THEN LD$ = "A:": REM only one floppy drive: the mission disk goes in A: too
+50 Y = 0: K = 0: S = 1: NM = 2: MI = 1: NMU = 0: A$ = "": DT! = .2: T0! = 0: KP = 0: HR = 0: HE = 0: I = 0: P$ = "": TY = 0
 53 DEF SEG = &HF000: TY = (PEEK(49152!) = &H21): DEF SEG: REM a Tandy 1000 needs its own palette registers set
-54 GOSUB 8600: REM installed in one folder (a hard disk, DOSBox): the mission is right here, no disk to change
-55 TZ = 0: TS = 0: TW! = 0: TK = 0: NT = 0: SS = 0: SN! = 0: SPX = 0: SPY = 0: SDX = 0: J = 0: RS = 0: RA! = 0: RT! = 0: RN = 0
+55 TZ = 0: TS = 0: TW! = 0: TK = 0: NT = 0: SS = 0: SN! = 0: SPX = 0: SPY = 0: SDX = 0: J = 0: RS = 0: RA! = 0: RT! = 0: RN = 0: UA! = 0: ZS = 0: ZG = 0: Z$ = ""
 57 JE% = JE%: JX% = JX%: JY% = JY%: JH% = JH%: JV% = JV%: JB% = JB%: JQ! = 0: JM% = JM%
 58 JF% = 0: JA$ = "": JC% = 0: JD% = 0: JL% = 0: JU% = 0: JR% = 0: JW% = 0: JT% = 0: JK% = 0: JZ% = 0: JI% = 0
+59 BW = 4: IF ENVIRON$("MOONTV") <> "" THEN BW = 0: REM a TV or composite monitor (GOTV.BAT sets MOONTV): color burst on, palette cyan/magenta/white
 60 DIM E(986), T(681), CR(376), M$(2), MU$(12), HB(4100), HN$(10), HS!(10), HL$(10)
-65 DIM TX(16), TY(16), TC(16), QX(3), QY(3), QC(3), PR(11), RC(249)
+65 DIM TX(16), TY(16), TC(16), QX(3), QY(3), QC(3), PR(11), RC(249), UZ(80), UQ(2)
 70 M$(1) = "MOON LANDING": M$(2) = "EXIT TO DOS"
 80 GOSUB 5000
 85 RESTORE 9600: READ NT: FOR I = 1 TO NT: READ TX(I), TY(I), TC(I): NEXT I: QX(1) = -1: QX(2) = -1: QX(3) = -1: SN! = TIMER + 5
 90 REM ---- rolling moonscape: 64K from DOS for the ground (ROLL.DAT); without it the Moon stands still ----
 91 SCREEN 1, 0: COLOR 0, 1: LOCATE 13, 16: PRINT "LOADING...";
-92 PR(0) = 0: RA! = VARPTR(RC(0)): BLOAD "ROLL.BIN", RA!: CALL RA!(PR(0)): RS = PR(1): IF RS THEN DEF SEG = RS: BLOAD "ROLL.DAT", 0: DEF SEG
+92 BLOAD "UNPACK.BIN", VARPTR(UZ(0)): GOSUB 8710: PR(0) = 0: RA! = VARPTR(RC(0)): BLOAD "ROLL.BIN", RA!: CALL RA!(PR(0)): RS = PR(1)
+94 IF RS THEN Z$ = "ROLL.DAT": ZG = RS: GOSUB 8700: IF ZS = 0 THEN GOSUB 945
 100 REM ---- load art with the display switched off ----
 110 SCREEN 1, 0: COLOR 0, 1: CLS
-120 OUT &H3D8, &H6
-130 DEF SEG = &HB800: BLOAD "MOONBG.PIC", 0: DEF SEG
+120 OUT &H3D8, 2 + BW
+130 Z$ = "MOONBG.PIC": ZG = &HB800: GOSUB 8700
 140 BLOAD "EARTH.SPR", VARPTR(E(0))
 150 BLOAD "TITLE.SPR", VARPTR(T(0))
 155 BLOAD "CREDIT.SPR", VARPTR(CR(0))
@@ -66,13 +66,12 @@
 610 FOR K = 1 TO NM
 620 LINE (108, 150 + 16 * K)-(211, 161 + 16 * K), -2 * (K = S), B
 630 NEXT K: RETURN
-700 REM ---- moon landing: load the level from the LUNAR LANDING disk (drive B:, or A: when there is only one drive) ----
-705 IF LD$ = "A:" THEN P$ = "INSERT THE LUNAR LANDING DISK": GOSUB 780: IF A$ = CHR$(27) THEN 470
-710 GOSUB 945: LINE (73, 147)-(246, 196), 0, BF: LOCATE 22, 16: PRINT "LOADING...";: ON ERROR GOTO 750: CHAIN LD$ + "LANDER"
+700 REM ---- moon landing: the level is LANDER.BAS on this same disk ----
+710 GOSUB 945: LINE (73, 147)-(246, 196), 0, BF: LOCATE 22, 16: PRINT "LOADING...";: ON ERROR GOTO 750: CHAIN "LANDER"
 750 RESUME 755
-755 ON ERROR GOTO 0: P$ = "LUNAR LANDING DISK NOT FOUND": GOSUB 780: IF A$ = CHR$(27) THEN 430 ELSE 710
+755 ON ERROR GOTO 0: P$ = "MOON MISSION DISK NOT FOUND": GOSUB 780: IF A$ = CHR$(27) THEN 430 ELSE 710
 780 GET (16, 60)-(303, 107), HB: LINE (16, 60)-(303, 107), 0, BF: LINE (16, 60)-(303, 107), 2, B: LOCATE 10, 21 - LEN(P$) \ 2: PRINT P$;
-782 LOCATE 12, 7: PRINT "IN DRIVE "; LD$; " AND PRESS A KEY";: LOCATE 13, 14: PRINT "(ESC = CANCEL)";
+782 LOCATE 12, 7: PRINT "PUT IT BACK AND PRESS A KEY";: LOCATE 13, 14: PRINT "(ESC = CANCEL)";
 785 SOUND 200, 3: A$ = INKEY$: IF A$ <> "" THEN 785
 790 GOSUB 900: GOSUB 940: A$ = INKEY$
 791 IF A$ = "" AND JE% THEN JF% = 0: GOSUB 6800: A$ = JA$
@@ -85,8 +84,9 @@
 920 RETURN
 940 IF RS = 0 OR TIMER = RT! THEN RETURN ELSE RN = 1: IF TIMER > RT! AND TIMER < RT! + .35 THEN RN = INT((TIMER - RT!) * 18.2 + .5)
 942 RT! = TIMER: PR(0) = 1: PR(1) = RS: PR(11) = RN: RA! = VARPTR(RC(0)): CALL RA!(PR(0)): RETURN: REM the ground rolls one step per clock tick
-945 IF RS THEN PR(0) = 3: PR(1) = RS: RA! = VARPTR(RC(0)): CALL RA!(PR(0)): RS = 0: REM give the 64K back before CHAIN or SYSTEM
-946 RETURN
+945 IF ZS THEN UQ(0) = 2: UQ(1) = ZS: UA! = VARPTR(UZ(0)): CALL UA!(UQ(0)): ZS = 0: REM give the scratch memory back
+946 IF RS THEN PR(0) = 3: PR(1) = RS: RA! = VARPTR(RC(0)): CALL RA!(PR(0)): RS = 0: REM give the 64K back before CHAIN or SYSTEM
+947 RETURN
 950 REM ---- life on the title: stars twinkle, now and then a shooting star streaks past ----
 952 IF TIMER < TW! THEN RETURN
 954 TW! = TIMER + .06: IF SS THEN GOSUB 970 ELSE IF TIMER > SN! THEN GOSUB 965
@@ -191,10 +191,12 @@
 8535 NEXT I
 8540 IF HR THEN LINE (44, 55 + 8 * HR)-(277, 64 + 8 * HR), 2, B
 8550 RETURN
-8600 HE = 0: ON ERROR GOTO 8180: OPEN "LANDER.BAS" FOR INPUT AS #1: ON ERROR GOTO 0: IF HE = 0 THEN CLOSE #1: LD$ = ""
-8610 RETURN
-8940 REM ---- display on, palette cyan / red / grey (CGA: the mode register's B/W bit). A Tandy 1000 picks palette registers 3, 4, 7 for that, so open its palette mask (it masks them to 0-3) and set them ----
-8950 OUT &H3D8, &HE: OUT &H3D9, 0: IF TY = 0 THEN RETURN
+8700 REM ---- unpack file Z$ (tools/lz.py) into segment ZG: the packed bytes go in a 16K scratch segment ZS, UNPACK.BIN does the rest ----
+8702 IF ZS = 0 THEN GOSUB 8710: IF ZS = 0 THEN RETURN
+8704 DEF SEG = ZS: BLOAD Z$, 0: DEF SEG: UQ(0) = 1: UQ(1) = ZS: UQ(2) = ZG: UA! = VARPTR(UZ(0)): CALL UA!(UQ(0)): RETURN
+8710 UQ(0) = 0: UQ(2) = 1024: UA! = VARPTR(UZ(0)): CALL UA!(UQ(0)): ZS = UQ(1): RETURN: REM ask DOS for the scratch (ZS = 0 if there is none)
+8940 REM ---- display on, palette cyan / red / grey (CGA: the mode register's B/W bit; BW = 0: TV colors). A Tandy 1000 picks palette registers 3, 4, 7 for that, so open its palette mask (it masks them to 0-3) and set them ----
+8950 OUT &H3D8, &HA + BW: OUT &H3D9, 32 - 8 * BW: IF TY = 0 THEN RETURN
 8952 TZ = INP(&H3DA): OUT &H3DA, 1: OUT &H3DE, &HF: OUT &H3DA, &H10: OUT &H3DE, 0: OUT &H3DA, &H13: OUT &H3DE, 3: OUT &H3DA, &H14: OUT &H3DE, 4: OUT &H3DA, &H17: OUT &H3DE, 7: RETURN
 9590 REM ---- stars that twinkle: count, then x, y, colour (picked by tools/mkstars.py from MOONBG.PIC) ----
 9600 DATA 16,10,73,3,11,81,3,28,109,3,30,58,3,44,58,3,52,70,1,71,98,3,93,119

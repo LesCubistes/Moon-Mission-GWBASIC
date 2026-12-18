@@ -22,18 +22,16 @@ a = p.parse_args()
 root = Path(__file__).resolve().parents[2]
 out = root / 'build/ci' / (f'{a.machine}-{a.cycles}' + ('-gameport' if a.gameport else ''))
 out.mkdir(parents=True, exist_ok=True)
-# Extract each built image into isolated floppy-directory mounts. Classic DOSBox's
+# Extract the built image into an isolated floppy-directory mount. Classic DOSBox's
 # FAT image path is distinct from its directory path; this journey tests game files,
 # while mtools checks the built filesystem. Boot/BIOS tests remain separate.
-drives = root / 'build/ci-drives' / (f'{a.machine}-{a.cycles}' + ('-gameport' if a.gameport else ''))
-if drives.exists():
-    shutil.rmtree(drives)
-for image, directory in [('START.IMG', 'start'), ('LANDING.IMG', 'landing')]:
-    target = drives / directory
-    target.mkdir(parents=True)
-    subprocess.run(['mcopy', '-s', '-i', str(root / 'disks' / image), '::/*', str(target)], check=True)
+disk = root / 'build/ci-drives' / (f'{a.machine}-{a.cycles}' + ('-gameport' if a.gameport else ''))
+if disk.exists():
+    shutil.rmtree(disk)
+disk.mkdir(parents=True)
+subprocess.run(['mcopy', '-s', '-i', str(root / 'disks/MOON.IMG'), '::/*', str(disk)], check=True)
 if a.runtime:
-    shutil.copy2(a.runtime, drives / 'start/GWBASIC.EXE')
+    shutil.copy2(a.runtime, disk / 'GWBASIC.EXE')
 env = dict(os.environ, SDL_AUDIODRIVER='dummy')
 joystick = out / 'joystick.txt'
 if a.gameport:
@@ -60,8 +58,7 @@ timed=false
 [sblaster]
 sbtype=none
 [autoexec]
-mount a "{drives}/start" -t floppy
-mount b "{drives}/landing" -t floppy
+mount a "{disk}" -t floppy
 a:
 gwbasic moon
 exit
@@ -300,4 +297,4 @@ finally:
             proc.kill()
             proc.wait()
     log.close()
-    (out / 'results.json').write_text(json.dumps({'machine': a.machine, 'cycles': a.cycles, 'gameport': a.gameport, 'timer_states': timer_metrics, 'runtime_sha256': hashlib.sha256((drives / 'start/GWBASIC.EXE').read_bytes()).hexdigest(), 'success': success, 'failure': failure, 'passed': checks}, indent=2) + '\n')
+    (out / 'results.json').write_text(json.dumps({'machine': a.machine, 'cycles': a.cycles, 'gameport': a.gameport, 'timer_states': timer_metrics, 'runtime_sha256': hashlib.sha256((disk / 'GWBASIC.EXE').read_bytes()).hexdigest(), 'success': success, 'failure': failure, 'passed': checks}, indent=2) + '\n')

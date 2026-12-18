@@ -6,7 +6,7 @@ import subprocess
 root = Path(__file__).resolve().parents[2]
 out = root / 'build/ci'
 out.mkdir(parents=True, exist_ok=True)
-for source, committed, what in [('ckpit', 'CKPIT.BIN', 'cockpit'), ('roll', 'ROLL.BIN', 'rolling moonscape')]:
+for source, committed, what in [('ckpit', 'CKPIT.BIN', 'cockpit'), ('roll', 'ROLL.BIN', 'rolling moonscape'), ('unpack', 'UNPACK.BIN', 'unpack')]:
     binary = out / f'{source}.bin'
     subprocess.run(['nasm', '-f', 'bin', str(root / f'asm/{source}.asm'), '-o', str(binary)], check=True)
     data = (root / 'assets' / committed).read_bytes()

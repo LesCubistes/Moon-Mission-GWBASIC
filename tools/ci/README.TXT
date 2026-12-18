@@ -14,49 +14,76 @@ WHAT YOU NEED
 -------------
 * An IBM PC, XT, AT or compatible (8088 or better), or the DOSBox
   emulator on a modern computer.
-* CGA graphics (a Tandy 1000 works too).
+* CGA graphics (a Tandy 1000 works too), on an RGB monitor, or a TV or
+  composite monitor on the RCA output.
 * 512K of memory. With less, the title Moon stands still and the
   touchdown replay is skipped.
 * MS-DOS or PC-DOS 3.0 or later (2.1 works if you skip MAKEBOOT).
 * Your own copy of GW-BASIC (version 3.22 is tested; Tandy's BASIC
   2.02 runs it too). GWBASIC.EXE is NOT included, and neither is DOS.
-* Two 360K floppy drives, or one (the game asks you to swap), or a
-  hard disk.
+* One floppy drive (the whole game is on one 360K disk), or a hard
+  disk.
 
 
 WHAT'S IN THE ZIP
 -----------------
-FLOPPY\START.IMG     the START disk (title, high scores, mission menu)
-FLOPPY\LANDING.IMG   the LUNAR LANDING disk (the Moon Landing mission)
-MOON\                every game file in one folder, for a hard disk or
-                     DOSBox
+FLOPPY\MOON.IMG      the whole game on one 360K floppy image
+MOON\                the same files in a folder, for a hard disk, DOSBox
+                     or making the floppy yourself
 README.TXT           this file
 
-The disk images are plain 360K floppy images. Write them to real
-floppies with a tool such as WinImage, dd or Greaseweazle, or load them
-on a Gotek. They are data disks: they do not boot by themselves.
+MOON.IMG is a plain 360K floppy image. Write it to a real floppy with a
+tool such as WinImage, dd or Greaseweazle, or load it on a floppy
+emulator. It is a data disk: it does not boot by itself.
 
 
-PLAYING FROM FLOPPIES
----------------------
-1. Copy GWBASIC.EXE onto the START disk (there is room).
+PLAYING FROM THE FLOPPY
+-----------------------
+1. Copy GWBASIC.EXE onto the disk (there is room).
 2. Boot your computer into DOS.
-3. Put START in drive A: and LUNAR LANDING in drive B:.
+3. Put the disk in drive A:.
 4. Type   A:   and press Enter, then type   GO   and press Enter.
 
-With one floppy drive, use A: for both; the game tells you when to swap.
-Leave START's write-protect tab off so high scores can be saved.
+Leave the disk in the drive while you play. Leave its write-protect tab
+off so high scores can be saved.
 
-To make START boot straight into the game, run MAKEBOOT from DOS. It
+On a TV or composite monitor (the RCA output), type   GOTV   instead of
+GO. With GO a TV shows the game in shades of gray; GOTV shows it in
+color, with cyan, magenta and white.
+
+
+MAKING THE FLOPPY ON A DOS PC
+-----------------------------
+No image writer? Copy the MOON folder to a DOS PC, put GWBASIC.EXE in
+it, then:
+
+    CD \MOON
+    MAKEDISK B:
+
+MAKEDISK formats the floppy in that drive (it erases the disk) and
+copies the game onto it. It makes a 360K disk. For a 720K 3.5" disk,
+type   MAKEDISK A: /F:720   instead (with your drive's letter).
+
+Making a 5.25" disk for an XT in an AT's 1.2MB drive:
+* Make it 360K. An XT's 360K drive can't read any other 5.25" size.
+* Use a blank double density disk that was never formatted in a 360K
+  drive (or was wiped with a bulk eraser). On a used one the XT may get
+  read errors. High density disks don't work for this.
+
+
+BOOTING STRAIGHT INTO THE GAME
+------------------------------
+To make the disk boot straight into the game, run MAKEBOOT from DOS. It
 puts your DOS system files, COMMAND.COM and GW-BASIC on the disk and
 writes an AUTOEXEC.BAT that starts the game:
 
     B:MAKEBOOT B: C:\DOS\GWBASIC.EXE
 
-The first word is the START disk's drive, the second is where your
-GWBASIC.EXE is. If SYS says there is no room for the system, format a
-blank disk with   FORMAT B: /S   , copy everything from START onto it,
-and run MAKEBOOT on the new disk.
+The first word is the game disk's drive, the second is where your
+GWBASIC.EXE is. Use DOS 3.x: DOS 5 and later are too big to
+share a 360K disk with the game and GW-BASIC. If SYS says there is no
+room for the system, format a blank disk with   FORMAT B: /S   , copy
+everything from the game disk onto it, and run MAKEBOOT on the new disk.
 
 
 PLAYING FROM A HARD DISK OR DOSBOX
@@ -121,7 +148,7 @@ SCORING
   Fra Mauro          MEDIUM   fuel 700   pads x3 x5 x7
   Hadley Rille       HARD     fuel 650   pads x4 x7 x10
 
-The top ten scores are kept on the START disk (LANDHS.DAT).
+The top ten scores are kept on the disk (LANDHS.DAT).
 
 
 MORE
