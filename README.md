@@ -9,7 +9,7 @@ The first mission is **Moon Landing**: pick a landing site from orbit, then fly 
 ## Download and play
 Get **Moon-Mission-game.zip** from [Releases](https://github.com/LesCubistes/Moon-Mission-GWBASIC/releases) and read `README.TXT` inside. It has the game as one 360K floppy image (`FLOPPY/MOON.IMG`) and the same files in a `MOON` folder, for a hard disk, DOSBox or making your own floppy.
 
-(Release v1.0.0 is the older two-disk game, START and LUNAR LANDING; follow the `README.TXT` in its ZIP. One disk and `GOTV` come with the next release.)
+(One disk and `GOTV` start with v1.1.0. The older v1.0.0 is the two-disk game, START and LUNAR LANDING; if you have that one, follow the `README.TXT` in its ZIP.)
 
 **What you need:** an IBM PC/XT/AT or compatible with CGA graphics (a Tandy 1000 works too) or DOSBox; 512K of memory (with less, the title Moon stands still and the touchdown replay is skipped); DOS 3.0 or later; and **your own GW-BASIC** (3.22 tested, Tandy BASIC 2.02 also runs it). DOS and GW-BASIC are not included.
 
@@ -169,7 +169,7 @@ The launcher stages editable sources and art into an ignored `build/desktop/moon
 
 The baseline floppy build uses PC-BASIC 2.0.8 for tokenization (`build/venv`). Run `PATH="$PWD/build/venv/bin:$PATH" bash tools/mkdisk.sh`.
 
-The two-disk version (v1.0.0) has been played on a real Laser XT and a Tandy 1000 (two drives, one drive, the gamepad). The one-disk version has been tested in DOSBox and still needs its run on real hardware. DOSBox emulation is an initial check, not proof of hardware compatibility.
+The two-disk version (v1.0.0) has been played on a real Laser XT and a Tandy 1000 (two drives, one drive, the gamepad). The one-disk version (v1.1.0) has been tested in DOSBox and played on a real DOS PC; its run on the Laser XT is still to come. DOSBox emulation is an initial check, not proof of hardware compatibility.
 
 ## Automated compatibility checks and releases
 
